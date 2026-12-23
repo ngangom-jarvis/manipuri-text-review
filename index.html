@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manipuri text review</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600&family=Noto+Sans+Meetei+Mayek:wght@400;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f6f5f1; --card: #ffffff; --ink: #1d1d1b; --muted: #6b6a64; --line: #e3e1da;
+    --accent: #2f5d50; --ok: #2e7d4f; --ok-bg: #e5f4e9; --bad: #b3261e; --bad-bg: #fbe9e7;
+    --fix: #9a6200; --fix-bg: #fdf1dc; --mark: #fff1b8; --star: #b3261e;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#16171a; --card:#1f2024; --ink:#ecebe6; --muted:#a3a29b; --line:#33343a;
+      --accent:#7fc3ae; --ok:#7fd3a0; --ok-bg:#1d3326; --bad:#ff8a80; --bad-bg:#3a201e;
+      --fix:#f2c06b; --fix-bg:#3a2e17; --mark:#5a4b10; --star:#ff8a80; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 15px/1.5 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  header { background: var(--card); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 16px; }
+  .top { display: flex; align-items: center; gap: 16px; padding: 12px 0 8px; flex-wrap: wrap; }
+  h1 { font-size: 18px; margin: 0; font-weight: 600; }
+  .status { font-size: 13px; color: var(--muted); margin-left: auto; }
+  .status b { color: var(--ink); font-weight: 600; }
+  nav { display: flex; gap: 4px; }
+  nav button { background: none; border: 0; border-bottom: 2px solid transparent; padding: 8px 12px;
+    font: inherit; color: var(--muted); cursor: pointer; }
+  nav button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); font-weight: 600; }
+  nav .count { font-size: 12px; background: var(--fix-bg); color: var(--fix); border-radius: 10px; padding: 0 7px; margin-left: 4px; }
+  main { padding: 16px 0 60px; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin-bottom: 14px; }
+  .who { display: flex; gap: 12px; flex-wrap: wrap; align-items: end; }
+  label.f { display: flex; flex-direction: column; font-size: 12px; color: var(--muted); gap: 4px; }
+  input[type=text], input[type=password], textarea, select {
+    font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line);
+    border-radius: 7px; padding: 7px 10px; }
+  textarea { width: 100%; min-height: 64px; resize: vertical; }
+  .legend { font-size: 13px; color: var(--muted); margin-top: 10px; }
+  .legend span { margin-right: 14px; }
+  .toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; font-size: 14px; }
+  .toolbar .grow { flex: 1; }
+  .btn { font: inherit; font-size: 14px; border: 1px solid var(--line); background: var(--card); color: var(--ink);
+    border-radius: 7px; padding: 6px 12px; cursor: pointer; }
+  .btn:hover { border-color: var(--accent); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  @media (prefers-color-scheme: dark) { .btn.primary { color: #10231d; } }
+  .item { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin-bottom: 12px; }
+  .meta { font-size: 12px; color: var(--muted); display: flex; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+  .meta .num { font-weight: 600; color: var(--ink); }
+  .row { display: grid; grid-template-columns: 96px 1fr; gap: 10px; align-items: start; padding: 8px 0; border-top: 1px dashed var(--line); }
+  .row:first-of-type { border-top: 0; }
+  .lab { font-size: 12px; color: var(--muted); padding-top: 4px; }
+  .txt { font-size: 19px; line-height: 1.7; word-break: break-word; }
+  .bn { font-family: "Noto Sans Bengali", sans-serif; }
+  .mm { font-family: "Noto Sans Meetei Mayek", sans-serif; }
+  .roman { font-size: 16px; }
+  .gap { background: var(--mark); border-radius: 3px; padding: 0 2px; }
+  .star { color: var(--star); font-weight: 700; }
+  .votes { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; align-items: center; }
+  .v { font: inherit; font-size: 13px; border: 1px solid var(--line); background: var(--card); color: var(--ink);
+    border-radius: 16px; padding: 4px 12px; cursor: pointer; }
+  .v[data-v=correct][aria-pressed=true] { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .v[data-v=wrong][aria-pressed=true] { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .v[data-v=needs_correction][aria-pressed=true] { background: var(--fix-bg); border-color: var(--fix); color: var(--fix); }
+  .tally { font-size: 12px; color: var(--muted); margin-left: 6px; }
+  .note { margin-top: 8px; }
+  .saved { font-size: 12px; color: var(--muted); margin-left: 6px; }
+  .others { font-size: 13px; color: var(--muted); margin: 6px 0; }
+  .others li { margin: 2px 0; }
+  .empty { text-align: center; color: var(--muted); padding: 40px 0; }
+  .pager { display: flex; gap: 8px; justify-content: center; align-items: center; margin-top: 8px; font-size: 14px; }
+  .hidden { display: none !important; }
+  .banner { font-size: 13px; padding: 8px 12px; border-radius: 7px; background: var(--fix-bg); color: var(--fix); margin-bottom: 12px; }
+  footer { font-size: 12px; color: var(--muted); padding: 20px 0 40px; }
+  footer a { color: var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <h1>Manipuri text review</h1>
+      <div class="status" id="status">Loading…</div>
+    </div>
+    <nav role="tablist">
+      <button role="tab" data-tab="review" aria-selected="true">1. Review</button>
+      <button role="tab" data-tab="fix" aria-selected="false">2. Corrections <span class="count hidden" id="fixCount"></span></button>
+      <button role="tab" data-tab="roman" aria-selected="false">3. Roman (owner)</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="offline" class="banner hidden"></div>
+
+  <section class="panel">
+    <div class="who">
+      <label class="f">Your name
+        <input type="text" id="name" maxlength="80" placeholder="e.g. Thoibi" autocomplete="name">
+      </label>
+      <label class="f">Review code
+        <input type="password" id="code" maxlength="80" placeholder="from the person who invited you">
+      </label>
+      <button class="btn" id="saveWho">Save</button>
+      <button class="btn" id="download" title="Download everything as a file">Download results</button>
+    </div>
+    <div class="legend">
+      <span><span class="gap">⟦x⟧</span> letter the converter had no rule for</span>
+      <span><span class="star">*</span> word where a speaker must decide the spelling</span>
+    </div>
+  </section>
+
+  <!-- 1. Review -->
+  <section id="tab-review">
+    <div class="toolbar">
+      <span>Judge each line: is the <b>Bengali text</b> right, and is its <b>Meitei Mayek</b> right?</span>
+      <span class="grow"></span>
+      <label><input type="checkbox" id="onlyOpen"> Only items I haven't judged</label>
+    </div>
+    <div id="reviewList"></div>
+    <div class="pager" id="reviewPager"></div>
+  </section>
+
+  <!-- 2. Corrections -->
+  <section id="tab-fix" class="hidden">
+    <div class="toolbar"><span>Every line someone marked <b>Wrong</b> or <b>Needs correction</b>. Write the right version and save.</span></div>
+    <div id="fixList"></div>
+  </section>
+
+  <!-- 3. Roman -->
+  <section id="tab-roman" class="hidden">
+    <div class="panel">
+      <label class="f">Owner code (only you have it)
+        <input type="password" id="ownerCode" maxlength="120">
+      </label>
+    </div>
+    <div class="toolbar"><span>Write each sentence in Roman (English) letters, as it is said.</span>
+      <span class="grow"></span>
+      <label><input type="checkbox" id="onlyNoRoman"> Only items without Roman text</label>
+    </div>
+    <div id="romanList"></div>
+    <div class="pager" id="romanPager"></div>
+  </section>
+
+  <footer>
+    Text: Indic TTS Database, Speech Technology Consortium, IIT Madras, obtained from AIKosh under
+    <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>.
+    Meitei Mayek is an automatic conversion from the Bengali script and is being checked here.
+  </footer>
+</main>
+
+<script id="items-embedded" type="application/json">[{"n": "01", "secs": 4.9, "clip": "train_manipurifem_02065", "bn": "কম্পাউন্দ মনূংদা মেঘালয় সরকারগী গাড়ী ময়াম অমা খাম্লম্লি। .", "mm": "ꯀꯝꯄꯥꯎꯟꯗ ꯃꯅꯨꯡꯗꯥ ꯃꯦꯘꯥꯂꯌ* ꯁꯔꯀꯥꯔꯒꯤ ꯒꯥ⟦ড়⟧ꯤ ꯃꯌꯥꯝ ꯑꯃꯥ ꯈꯥꯝꯂꯝꯂꯤ꯫*"}, {"n": "02", "secs": 5.0, "clip": "train_manipurifem_02002", "bn": "চা কপ অমদা দি লুপা অমা কফী কপ অমদা দি লুপা । .", "mm": "ꯆꯥ ꯀꯞ ꯑꯃꯗꯥ* ꯗꯤ ꯂꯨꯄꯥ ꯑꯃꯥ ꯀꯐꯤ ꯀꯞ ꯑꯃꯗꯥ* ꯗꯤ ꯂꯨꯄꯥ ꯫"}, {"n": "03", "secs": 4.2, "clip": "train_manipurifem_02599", "bn": "ফাওগত্লক্পদা , তুমীত ময়াম্না , হেক্তা মওম্মী .", "mm": "ꯐꯥꯎꯒꯠꯂꯛꯄꯗꯥ* , ꯇꯨꯃꯤꯠ ꯃꯌꯥꯝꯅꯥ , ꯍꯦꯛꯇꯥ ꯃꯑꯣꯝꯃꯤ ."}, {"n": "04", "secs": 6.4, "clip": "train_manipurifem_01878", "bn": "মতাং অসিদা মশিং য়ামজদবা কাংলুপকী ফিবমদি অমুকসু হেন্না ৱানবগী মশক্নি। .", "mm": "ꯃꯇꯥꯡ ꯑꯁꯤꯗꯥ ꯃꯁꯤꯡ ꯌꯥꯃꯖꯗꯕꯥ* ꯀꯥꯡꯂꯨꯄꯀꯤ* ꯐꯤꯕꯃꯗꯤ* ꯑꯃꯨꯀꯁꯨ* ꯍꯦꯟꯅꯥ ꯋꯥꯅꯕꯒꯤ* ꯃꯁꯛꯅꯤ꯫"}, {"n": "05", "secs": 5.2, "clip": "train_manipurifem_02517", "bn": "কৈবু কৈওইবনা থবাতোনবু নমদুনা ফাদুনা পুরক্লম্মী। .", "mm": "ꯀꯩꯕꯨ ꯀꯩꯎꯏꯕꯅꯥ ꯊꯕꯥꯇꯣꯅꯕꯨ* ꯅꯃꯗꯨꯅꯥ* ꯐꯥꯗꯨꯅꯥ ꯄꯨꯔꯛꯂꯝꯃꯤ꯫*"}, {"n": "06", "secs": 6.2, "clip": "train_manipurifem_02140", "bn": "মসিদগী মথং মথং শন্দোরক্তুনা কাছার লৈবাক্তা মীতৈ মরূপ মপুং ফানা লৈরে। .", "mm": "ꯃꯁꯤꯗꯒꯤ ꯃꯊꯪ ꯃꯊꯪ ꯁꯟꯗꯣꯔꯛꯇꯨꯅꯥ ꯀꯥ⟦ছ⟧ꯥꯔ ꯂꯩꯕꯥꯛꯇꯥ ꯃꯤꯇꯩ ꯃꯔꯨꯞ ꯃꯄꯨꯡ ꯐꯥꯅꯥ ꯂꯩꯔꯦ꯫"}, {"n": "07", "secs": 3.9, "clip": "train_manipurifem_02637", "bn": "মনাই ফত্তবা , মৈনা চাক্তুনা , শিখ্রবদা .", "mm": "ꯃꯅꯥꯏ ꯐꯠꯇꯕꯥ* , ꯃꯩꯅꯥ ꯆꯥꯛꯇꯨꯅꯥ , ꯁꯤꯈ꯭ꯔꯕꯗꯥ ."}, {"n": "08", "secs": 5.7, "clip": "train_manipurifem_03112", "bn": "মমাগী মতেং , পাংজবা ঙম্লে . মখাগী অনীদুনা , মৌপ্ৱা ঙাক্তনি .", "mm": "ꯃꯃꯥꯒꯤ ꯃꯇꯦꯡ , ꯄꯥꯡꯖꯕꯥ ꯉꯝꯂꯦ . ꯃꯈꯥꯒꯤ ꯑꯅꯤꯗꯨꯅꯥ , ꯃꯧꯄ꯭ꯋꯥ ꯉꯥꯛꯇꯅꯤ* ."}, {"n": "09", "secs": 5.6, "clip": "train_manipurifem_02937", "bn": "ইবুংঙো নঙ , অবোক্কী মনাক্তা . অসুম্না , নুপা মচাদু , থারক্লে .", "mm": "ꯏꯕꯨꯡꯉꯣ ꯅꯉ , ꯑꯕꯣꯛꯀꯤ ꯃꯅꯥꯛꯇꯥ . ꯑꯁꯨꯝꯅꯥ , ꯅꯨꯄꯥ ꯃꯆꯥꯗꯨ , ꯊꯥꯔꯛꯂꯦ ."}, {"n": "10", "secs": 5.9, "clip": "train_manipurifem_02095", "bn": "বৃন্দাদি রোমেনগী আশাদা হিংজবনি পুন্সিগী মরূপ ওইনা খঞ্জরুবনি। .", "mm": "ꯕ⟦ৃ⟧ꯟꯗꯥꯗꯤ ꯔꯣꯃꯦꯅꯒꯤ* ꯑꯥꯁꯥꯗꯥ ꯍꯤꯡꯖꯕꯅꯤ ꯄꯨꯟꯁꯤꯒꯤ ꯃꯔꯨꯞ ꯑꯣꯏꯅꯥ ꯈꯟꯖꯔꯨꯕꯅꯤ꯫"}, {"n": "11", "secs": 7.1, "clip": "train_manipurifem_01657", "bn": "মাগী চেগী খাউ সড়ক্কী নাকন্দা লংশেক্তুনা থমবা পোৎ চৈ য়োম্লকপা চেশিং অদুনি। .", "mm": "ꯃꯥꯒꯤ ꯆꯦꯒꯤ ꯈꯥꯎ ꯁ⟦ড়⟧ꯛꯀꯤ ꯅꯥꯀꯟꯗꯥ* ꯂꯪꯁꯦꯛꯇꯨꯅꯥ ꯊꯃꯕꯥ* ꯄꯣꯠ ꯆꯩ ꯌꯣꯝꯂꯀꯄꯥ* ꯆꯦꯁꯤꯡ ꯑꯗꯨꯅꯤ꯫"}, {"n": "12", "secs": 7.9, "clip": "train_manipurifem_01082", "bn": "অমরোমদনা ব্রিটিশকী সাসন্না ইম্ফাল সহরবু মখোয়গী মখুত্তগী নান্থোকপা য়াদে হায়বসিনি। .", "mm": "ꯑꯃꯔꯣꯃꯗꯅꯥ* ꯕ꯭ꯔꯤꯇꯤꯁꯀꯤ ꯁꯥꯁꯟꯅꯥ ꯏꯝꯐꯥꯜ ꯁꯍꯔꯕꯨ ꯃꯈꯣꯌꯒꯤ* ꯃꯈꯨꯠꯇꯒꯤ* ꯅꯥꯟꯊꯣꯀꯄꯥ* ꯌꯥꯗꯦ ꯍꯥꯌꯕꯁꯤꯅꯤ꯫*"}, {"n": "13", "secs": 7.1, "clip": "train_manipurifem_01644", "bn": "লান্মৈ চাকলে হায়দুনা কন্বিনবা চেঞ্জরকপসিদি খাম্বী মৈনুংদা চোংশিন্বগা চপ মান্নরে । .", "mm": "ꯂꯥꯟꯃꯩ ꯆꯥꯀꯂꯦ* ꯍꯥꯌꯗꯨꯅꯥ* ꯀꯅ꯭ꯕꯤꯅꯕꯥ* ꯆꯦꯟꯖꯔꯀꯄꯁꯤꯗꯤ* ꯈꯥꯃ꯭ꯕꯤ ꯃꯩꯅꯨꯡꯗꯥ ꯆꯣꯡꯁꯤꯅ꯭ꯕꯒꯥ ꯆꯞ ꯃꯥꯟꯅꯔꯦ* ꯫"}, {"n": "14", "secs": 7.6, "clip": "train_manipurifem_01985", "bn": "নুপী মৌশিংনা নিঙোল অহলগী য়ুমদা খুলগী লৈশাবী পুম্নমক্কী চান থক্নবা থোং থাক্তুনা লৈ। .", "mm": "ꯅꯨꯄꯤ ꯃꯧꯁꯤꯡꯅꯥ ꯅꯤꯉꯣꯜ ꯑꯍꯂꯒꯤ* ꯌꯨꯃꯗꯥ* ꯈꯨꯂꯒꯤ* ꯂꯩꯁꯥꯕꯤ ꯄꯨꯝꯅꯃꯛꯀꯤ* ꯆꯥꯟ ꯊꯛꯅꯕꯥ* ꯊꯣꯡ ꯊꯥꯛꯇꯨꯅꯥ ꯂꯩ꯫"}, {"n": "15", "secs": 7.5, "clip": "train_manipurifem_01997", "bn": "চাউবা: ইবেম্মা ইপু কৌববু কৈগীনোনে ? থম্বালসনা: লেংশিন্বীয়ু ফিদা শোমদা ইপু। .", "mm": "ꯆꯥꯎꯕꯥ: ꯏꯕꯦꯝꯃꯥ ꯏꯄꯨ ꯀꯧꯕꯕꯨ ꯀꯩꯒꯤꯅꯣꯅꯦ ? ꯊꯃ꯭ꯕꯥꯂꯁꯅꯥ:* ꯂꯦꯡꯁꯤꯅ꯭ꯕꯤꯌꯨ ꯐꯤꯗꯥ ꯁꯣꯃꯗꯥ* ꯏꯄꯨ꯫"}, {"n": "16", "secs": 8.3, "clip": "train_manipurifem_01377", "bn": "ইংরেজীগী ৱাহৈ মণিপুরীদা হন্দোক্নবা হোৎনবদা না পু চুনবা থিবদা কান্নরবা লমজীং অমনি। .", "mm": "ꯏꯡꯔꯦꯖꯤꯒꯤ ꯋꯥꯍꯩ ꯃꯅꯤꯄꯨꯔꯤꯗꯥ ꯍꯟꯗꯣꯛꯅꯕꯥ* ꯍꯣꯠꯅꯕꯗꯥ* ꯅꯥ ꯄꯨ ꯆꯨꯅꯕꯥ* ꯊꯤꯕꯗꯥ ꯀꯥꯟꯅꯔꯕꯥ* ꯂꯃꯖꯤꯡ* ꯑꯃꯅꯤ꯫*"}, {"n": "17", "secs": 7.8, "clip": "train_manipurifem_03008", "bn": "মচানুপী অদুসু , নাপঙ্বা অহল্শিংদুগা . লৈমিন্নবদগী , মনা , তশেংনা পঙ্দ্রবসু .", "mm": "ꯃꯆꯥꯅꯨꯄꯤ ꯑꯗꯨꯁꯨ , ꯅꯥꯄꯡꯕꯥ* ꯑꯍꯜꯁꯤꯡꯗꯨꯒꯥ . ꯂꯩꯃꯤꯟꯅꯕꯗꯒꯤ* , ꯃꯅꯥ , ꯇꯁꯦꯡꯅꯥ ꯄꯡꯗ꯭ꯔꯕꯁꯨ ."}, {"n": "18", "secs": 7.8, "clip": "train_manipurifem_03069", "bn": "অনী য়ান্নদুনা , মগী নুপাদুদা . কৈ ওন্বা কোম্গী , ঈশিংদু . ঐ নঙোন্দা , য়াম্না লান্খ্রে .", "mm": "ꯑꯅꯤ ꯌꯥꯟꯅꯗꯨꯅꯥ* , ꯃꯒꯤ ꯅꯨꯄꯥꯗꯨꯗꯥ . ꯀꯩ ꯑꯣꯅ꯭ꯕꯥ ꯀꯣꯝꯒꯤ , ꯏꯁꯤꯡꯗꯨ . ꯑꯩ ꯅꯉꯣꯟꯗꯥ , ꯌꯥꯝꯅꯥ ꯂꯥꯟꯈ꯭ꯔꯦ ."}, {"n": "19", "secs": 7.5, "clip": "train_manipurifem_01326", "bn": "ময়াম: করি ৱারী ? থম্বাল: অচাইবা থৌদোক কয়ানা পুনসিল্লগা শারকপা ঐগী পুন্সিনি। .", "mm": "ꯃꯌꯥꯝ: ꯀꯔꯤ ꯋꯥꯔꯤ ? ꯊꯃ꯭ꯕꯥꯜ: ꯑꯆꯥꯏꯕꯥ ꯊꯧꯗꯣꯛ ꯀꯌꯥꯅꯥ ꯄꯨꯅꯁꯤꯜꯂꯒꯥ* ꯁꯥꯔꯀꯄꯥ* ꯑꯩꯒꯤ ꯄꯨꯟꯁꯤꯅꯤ꯫"}, {"n": "20", "secs": 7.4, "clip": "train_manipurifem_01980", "bn": "বর কন্যাগী ঢাকাগী শাড়ী ফৈজোম চাদর অসিনচিংবা য়াম্না ফজ ফজবা মখলগীনি। .", "mm": "ꯕꯔ ꯀꯅ꯭ꯖꯥꯒꯤ ꯙꯥꯀꯥꯒꯤ ꯁꯥ⟦ড়⟧ꯤ ꯐꯩꯖꯣꯝ ꯆꯥꯗꯔ ꯑꯁꯤꯅꯆꯤꯡꯕꯥ* ꯌꯥꯝꯅꯥ ꯐꯖ ꯐꯖꯕꯥ ꯃꯈꯂꯒꯤꯅꯤ꯫*"}, {"n": "21", "secs": 9.2, "clip": "train_manipurifem_01080", "bn": "করিমত্তা কিরুগনু লাকও হায়দুনা ধনেশ্বর কেতুকীগী মখুৎ পায়রদুনা হৈনৌ পাম্বীদুগী মরুমদুদা চংমিন্নখ্রে। .", "mm": "ꯀꯔꯤꯃꯠꯇꯥ* ꯀꯤꯔꯨꯒꯅꯨ ꯂꯥꯀꯑꯣ* ꯍꯥꯌꯗꯨꯅꯥ* ꯙꯅꯦꯁ꯭ꯕꯔ ꯀꯦꯇꯨꯀꯤꯒꯤ ꯃꯈꯨꯠ ꯄꯥꯌꯔꯗꯨꯅꯥ* ꯍꯩꯅꯧ ꯄꯥꯃ꯭ꯕꯤꯗꯨꯒꯤ ꯃꯔꯨꯃꯗꯨꯗꯥ* ꯆꯪꯃꯤꯟꯅꯈ꯭ꯔꯦ꯫*"}, {"n": "22", "secs": 9.7, "clip": "train_manipurifem_00741", "bn": "নুপী অমসুং নুপা অনীমক্কী আদর্শ থয়ানগী ভারতকী সভ্যতা অমসুং সংস্কৃতিদা য়াওরক্লিনি অনৌবা নত্তে। .", "mm": "ꯅꯨꯄꯤ ꯑꯃꯁꯨꯡ* ꯅꯨꯄꯥ ꯑꯅꯤꯃꯛꯀꯤ* ꯑꯥꯗꯔꯁ ꯊꯌꯥꯅꯒꯤ* ꯚꯥꯔꯇꯀꯤ* ꯁꯚ꯭ꯖꯇꯥ ꯑꯃꯁꯨꯡ* ꯁꯪꯁ꯭ꯀ⟦ৃ⟧ꯇꯤꯗꯥ* ꯌꯥꯎꯔꯛꯂꯤꯅꯤ ꯑꯅꯧꯕꯥ ꯅꯠꯇꯦ꯫"}, {"n": "23", "secs": 8.5, "clip": "train_manipurifem_01780", "bn": "সামসন্না পুশিল্লকপা বোল অমা ফোল তৌরকপদগী রিফরিনা ফ্রি কিক অমা মণিপুরগী মায়কৈদা পীখি। .", "mm": "ꯁꯥꯃꯁꯟꯅꯥ* ꯄꯨꯁꯤꯜꯂꯀꯄꯥ* ꯕꯣꯜ ꯑꯃꯥ ꯐꯣꯜ ꯇꯧꯔꯀꯄꯗꯒꯤ* ꯔꯤꯐꯔꯤꯅꯥ ꯐ꯭ꯔꯤ ꯀꯤꯛ ꯑꯃꯥ ꯃꯅꯤꯄꯨꯔꯒꯤ ꯃꯥꯌꯀꯩꯗꯥ* ꯄꯤꯈꯤ꯫"}, {"n": "24", "secs": 10.1, "clip": "train_manipurifem_00383", "bn": "ঐনা নোকই পুক্নিংদা অপংবা মহাজন তাঞ্জা ফংলিঙৈদা লৌহৌগেদি হায়দ্রদুনা চিনদি খোক্তে ঐঙোন্দা ওইজৈ খঙই। .", "mm": "ꯑꯩꯅꯥ ꯅꯣꯀꯏ* ꯄꯨꯛꯅꯤꯡꯗꯥ ꯑꯄꯪꯕꯥ ꯃꯍꯥꯖꯟ ꯇꯥꯟꯖꯥ ꯐꯪꯂꯤꯉꯩꯗꯥ ꯂꯧꯍꯧꯒꯦꯗꯤ ꯍꯥꯌꯗ꯭ꯔꯗꯨꯅꯥ* ꯆꯤꯅꯗꯤ* ꯈꯣꯛꯇꯦ ꯑꯩꯉꯣꯟꯗꯥ ꯑꯣꯏꯖꯩ ꯈꯉꯏ꯫"}, {"n": "25", "secs": 10.4, "clip": "train_manipurifem_00966", "bn": "অমুকসু মহাকপু মফম অদুদা লেংদনা লৈরমখিদ্রা ? পুর্ণিমা থাশি বসন্তা নাকেন্থা মখোয়গী খোঙচৎতি কায়দ্রি। .", "mm": "ꯑꯃꯨꯀꯁꯨ* ꯃꯍꯥꯀꯄꯨ* ꯃꯐꯝ ꯑꯗꯨꯗꯥ ꯂꯦꯡꯗꯅꯥ ꯂꯩꯔꯃꯈꯤꯗ꯭ꯔꯥ* ? ꯄꯨꯔꯅꯤꯃꯥ ꯊꯥꯁꯤ ꯕꯁꯟꯇꯥ ꯅꯥꯀꯦꯟꯊꯥ ꯃꯈꯣꯌꯒꯤ* ꯈꯣꯉꯆꯠꯇꯤ ꯀꯥꯌꯗ꯭ꯔꯤ꯫*"}, {"n": "26", "secs": 11.0, "clip": "train_manipurifem_00700", "bn": "হৌজিক্কী ইজুকেসন ডেপুতি ডিরেক্তরসি হান্না জফনা সেন্ত্রেল কলেজগী ওঝা ওইরম্মী মতমদুদা ঐসু ওজা ওইরম্মী। .", "mm": "ꯍꯧꯖꯤꯛꯀꯤ ꯏꯖꯨꯀꯦꯁꯟ ꯗꯦꯄꯨꯇꯤ ꯗꯤꯔꯦꯛꯇꯔꯁꯤ* ꯍꯥꯟꯅꯥ ꯖꯐꯅꯥ ꯁꯦꯟꯇ꯭ꯔꯦꯜ ꯀꯂꯦꯖꯒꯤ ꯑꯣꯓꯥ ꯑꯣꯏꯔꯝꯃꯤ ꯃꯇꯃꯗꯨꯗꯥ* ꯑꯩꯁꯨ ꯑꯣꯖꯥ ꯑꯣꯏꯔꯝꯃꯤ꯫"}, {"n": "27", "secs": 8.6, "clip": "train_manipurifem_00320", "bn": "মৈদিংঙু নাউখম্বগী মতুংদা মচীন মনাও অনীগী মরক্তা নিংথৌ খুবম মুন্নবগী লৈবাক ৱাথোক ওইখি। .", "mm": "ꯃꯩꯗꯤꯡꯉꯨ ꯅꯥꯎꯈꯃ꯭ꯕꯒꯤ ꯃꯇꯨꯡꯗꯥ ꯃꯆꯤꯟ ꯃꯅꯥꯎ ꯑꯅꯤꯒꯤ ꯃꯔꯛꯇꯥ ꯅꯤꯡꯊꯧ ꯈꯨꯕꯝ ꯃꯨꯟꯅꯕꯒꯤ* ꯂꯩꯕꯥꯛ ꯋꯥꯊꯣꯛ ꯑꯣꯏꯈꯤ꯫"}, {"n": "28", "secs": 9.7, "clip": "train_manipurifem_01564", "bn": "শৃঙ্গায় রসকী মখল কয়াবু চুপনিংবা প্রেমিকশিংগী থম্মোই য়াৱাতবু তানীংবা পূম্নমক্না লাইরিক অসি পাফম থোকই। .", "mm": "ꯁ⟦ৃ⟧ꯡꯒꯥꯌ* ꯔꯁꯀꯤ ꯃꯈꯜ ꯀꯌꯥꯕꯨ ꯆꯨꯄꯅꯤꯡꯕꯥ* ꯄ꯭ꯔꯦꯃꯤꯀꯁꯤꯡꯒꯤ* ꯊꯝꯃꯣꯏ ꯌꯥꯋꯥꯇꯕꯨ* ꯇꯥꯅꯤꯡꯕꯥ ꯄꯨꯝꯅꯃꯛꯅꯥ* ꯂꯥꯏꯔꯤꯛ ꯑꯁꯤ ꯄꯥꯐꯝ ꯊꯣꯀꯏ꯫*"}, {"n": "29", "secs": 10.4, "clip": "train_manipurifem_00956", "bn": "সেবা সমিতি হায়বসি মণিপুরগী ওইনা ইং শোক লিসিং অমা চামাপন হুমফুতরুক তা ললিত মাধব শর্ম্মনা লিংখৎখিবনি। .", "mm": "ꯁꯦꯕꯥ ꯁꯃꯤꯇꯤ ꯍꯥꯌꯕꯁꯤ* ꯃꯅꯤꯄꯨꯔꯒꯤ ꯑꯣꯏꯅꯥ ꯏꯡ ꯁꯣꯛ ꯂꯤꯁꯤꯡ ꯑꯃꯥ ꯆꯥꯃꯥꯄꯟ* ꯍꯨꯃꯐꯨꯇꯔꯨꯛ* ꯇꯥ ꯂꯂꯤꯠ ꯃꯥꯙꯕ ꯁꯔꯝꯃꯅꯥ* ꯂꯤꯡꯈꯠꯈꯤꯕꯅꯤ꯫"}, {"n": "30", "secs": 12.4, "clip": "train_manipurifem_01747", "bn": "চোংথা মিয়ানা তখেল য়ৌরকপসি ইং শোক লিসিং অমা চানিপান মৌদ্রানিপান মৌদ্রামাপন অদুৱাইদনি অমসুং মশাগী চহিনা হুমফু শুগদৌরবনি। .", "mm": "ꯆꯣꯡꯊꯥ ꯃꯤꯌꯥꯅꯥ ꯇꯈꯦꯜ ꯌꯧꯔꯀꯄꯁꯤ* ꯏꯡ ꯁꯣꯛ ꯂꯤꯁꯤꯡ ꯑꯃꯥ ꯆꯥꯅꯤꯄꯥꯟ ꯃꯧꯗ꯭ꯔꯥꯅꯤꯄꯥꯟ ꯃꯧꯗ꯭ꯔꯥꯃꯥꯄꯟ* ꯑꯗꯨꯋꯥꯏꯗꯅꯤ ꯑꯃꯁꯨꯡ* ꯃꯁꯥꯒꯤ ꯆꯍꯤꯅꯥ ꯍꯨꯃꯐꯨ* ꯁꯨꯒꯗꯧꯔꯕꯅꯤ꯫"}]</script>
+<script>
+"use strict";
+// Paste the Google Apps Script web-app URL here (ends in /exec). Empty = saves only on this device.
+const ENDPOINT = "PASTE-YOUR-/exec-URL";
+
+const PAGE = 25;
+const VLABEL = { correct: "Correct", wrong: "Wrong", needs_correction: "Needs correction" };
+const FLABEL = { bn: "Bengali", mm: "Meitei Mayek" };
+const LS = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
+
+let items = [];
+let store = { reviews: [], corrections: [], roman: [] };   // server rows + local rows
+let pending = [];                                         // not yet sent
+try { pending = JSON.parse(LS("mrw.pending") || "[]"); } catch (e) { pending = []; }
+let online = false;
+const state = { tab: "review", rpage: 0, mpage: 0 };
+
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+
+function codeFromUrl() { const p = new URLSearchParams(location.search); return p.get("code") || ""; }
+function me() { return ($("name").value || "").trim(); }
+function code() { return ($("code").value || "").trim(); }
+
+// Show markers ⟦x⟧ and * without using HTML from the data.
+function renderMarked(text, cls) {
+  const span = el("span", "txt " + cls);
+  const re = /⟦([^⟧]*)⟧|\*/g; let last = 0, m;
+  while ((m = re.exec(text))) {
+    if (m.index > last) span.append(document.createTextNode(text.slice(last, m.index)));
+    if (m[0] === "*") span.append(el("span", "star", "*"));
+    else span.append(el("span", "gap", "⟦" + m[1] + "⟧"));
+    last = re.lastIndex;
+  }
+  if (last < text.length) span.append(document.createTextNode(text.slice(last)));
+  return span;
+}
+
+// Latest verdict per (reviewer, item, field).
+function latestVerdicts() {
+  const map = new Map();
+  for (const r of store.reviews) map.set(r.reviewer + "|" + r.item + "|" + r.field, r);
+  return [...map.values()];
+}
+function latestRoman() { const m = new Map(); for (const r of store.roman) m.set(String(r.item), r); return m; }
+
+async function send(payload) {
+  const row = Object.assign({ time: new Date().toISOString() }, payload);
+  // keep it locally at once so the page updates
+  if (payload.kind === "review") store.reviews.push(row);
+  if (payload.kind === "correction") store.corrections.push(row);
+  if (payload.kind === "roman") store.roman.push(row);
+  if (!ENDPOINT) { pending.push(row); LS("mrw.pending", JSON.stringify(pending)); updateStatus(); return "local"; }
+  try {
+    const res = await fetch(ENDPOINT, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) });
+    const j = await res.json();
+    if (!j.ok) throw new Error(j.error || "refused");
+    return "sent";
+  } catch (e) {
+    pending.push(row); LS("mrw.pending", JSON.stringify(pending)); updateStatus();
+    return "pending: " + e.message;
+  }
+}
+
+async function flushPending() {
+  if (!ENDPOINT || !pending.length) return;
+  const left = [];
+  for (const row of pending) {
+    try {
+      const res = await fetch(ENDPOINT, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(row) });
+      const j = await res.json(); if (!j.ok) left.push(row);
+    } catch (e) { left.push(row); }
+  }
+  pending = left; LS("mrw.pending", JSON.stringify(pending));
+}
+
+async function load() {
+  // items: items.json next to the page, else the embedded copy
+  try { const r = await fetch("items.json", { cache: "no-store" }); if (!r.ok) throw 0; items = await r.json(); }
+  catch (e) { items = JSON.parse($("items-embedded").textContent); }
+  items.forEach((it) => { it.n = String(it.n); });
+
+  store = { reviews: [], corrections: [], roman: [] };
+  if (ENDPOINT && (code() || $("ownerCode").value)) {
+    try {
+      await flushPending();
+      const c = code() || $("ownerCode").value.trim();
+      const r = await fetch(ENDPOINT + "?code=" + encodeURIComponent(c), { cache: "no-store" });
+      const j = await r.json();
+      if (!j.ok) throw new Error(j.error);
+      store = { reviews: j.reviews || [], corrections: j.corrections || [], roman: j.roman || [] };
+      online = true;
+    } catch (e) { online = false; }
+  }
+  // add anything still waiting on this device
+  for (const row of pending) {
+    if (row.kind === "review") store.reviews.push(row);
+    if (row.kind === "correction") store.corrections.push(row);
+    if (row.kind === "roman") store.roman.push(row);
+  }
+  for (const k of ["reviews", "corrections", "roman"]) { store[k].forEach((r) => { r.item = String(r.item); }); }
+  updateStatus(); render();
+}
+
+function updateStatus() {
+  const s = $("status"); s.textContent = "";
+  const n = items.length;
+  const mine = latestVerdicts().filter((r) => r.reviewer === me());
+  const done = new Set(mine.map((r) => r.item + r.field)).size;
+  s.append(document.createTextNode((me() ? me() + ": " : "") + Math.min(done, n * 2) + " of " + n * 2 + " judged · "));
+  const b = el("b", "", !ENDPOINT ? "saving on this device only" : online ? "connected" : "not connected");
+  s.append(b);
+  if (pending.length) s.append(document.createTextNode(" · " + pending.length + " waiting to send"));
+  const off = $("offline");
+  if (!ENDPOINT) { off.textContent = "This page isn't connected to a results sheet yet. Your clicks are kept on this device; use “Download results” to send them."; off.classList.remove("hidden"); }
+  else if (!online) { off.textContent = "Enter your name and the review code, then press Save, to connect."; off.classList.remove("hidden"); }
+  else off.classList.add("hidden");
+}
+
+function pager(container, page, total, onGo) {
+  container.textContent = "";
+  const pages = Math.ceil(total / PAGE); if (pages <= 1) return;
+  const prev = el("button", "btn", "‹ Previous"); prev.disabled = page === 0; prev.onclick = () => onGo(page - 1);
+  const next = el("button", "btn", "Next ›"); next.disabled = page >= pages - 1; next.onclick = () => onGo(page + 1);
+  container.append(prev, el("span", "", "Page " + (page + 1) + " of " + pages), next);
+}
+
+function metaLine(it) {
+  const m = el("div", "meta");
+  m.append(el("span", "num", "#" + it.n), el("span", "", it.secs + " s"), el("span", "", it.clip));
+  return m;
+}
+
+// ---------- 1. Review ----------
+function renderReview() {
+  const box = $("reviewList"); box.textContent = "";
+  const lv = latestVerdicts();
+  const mineKey = new Map(lv.filter((r) => r.reviewer === me()).map((r) => [r.item + "|" + r.field, r]));
+  let list = items;
+  if ($("onlyOpen").checked) list = items.filter((it) => !(mineKey.has(it.n + "|bn") && mineKey.has(it.n + "|mm")));
+  if (!list.length) { box.append(el("div", "empty", "Nothing left to judge here. Thank you!")); $("reviewPager").textContent = ""; return; }
+  state.rpage = Math.min(state.rpage, Math.ceil(list.length / PAGE) - 1);
+  for (const it of list.slice(state.rpage * PAGE, (state.rpage + 1) * PAGE)) {
+    const card = el("article", "item"); card.append(metaLine(it));
+    for (const f of ["bn", "mm"]) {
+      const row = el("div", "row");
+      row.append(el("div", "lab", FLABEL[f]));
+      const right = el("div"); right.append(renderMarked(f === "bn" ? it.bn : it.mm, f));
+      const votes = el("div", "votes");
+      const mine = mineKey.get(it.n + "|" + f);
+      const note = el("textarea", "note"); note.placeholder = "What is wrong? (optional)"; note.maxLength = 1000;
+      note.value = mine && mine.note ? mine.note : "";
+      const noteWrap = el("div", mine && mine.verdict !== "correct" ? "" : "hidden"); noteWrap.append(note);
+      const savedMsg = el("span", "saved");
+      for (const v of ["correct", "wrong", "needs_correction"]) {
+        const b = el("button", "v", VLABEL[v]); b.dataset.v = v;
+        b.setAttribute("aria-pressed", mine && mine.verdict === v ? "true" : "false");
+        b.onclick = async () => {
+          if (!me()) { alertField($("name")); return; }
+          votes.querySelectorAll(".v").forEach((x) => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
+          noteWrap.classList.toggle("hidden", v === "correct");
+          savedMsg.textContent = "saving…";
+          const r = await send({ kind: "review", code: code(), reviewer: me(), item: it.n, clip: it.clip, field: f, verdict: v, note: v === "correct" ? "" : note.value });
+          savedMsg.textContent = r === "sent" ? "saved" : r === "local" ? "kept on this device" : "will retry";
+          updateStatus(); updateFixCount();
+        };
+        votes.append(b);
+      }
+      const tally = tallyFor(lv, it.n, f); if (tally) votes.append(el("span", "tally", tally));
+      votes.append(savedMsg);
+      note.onchange = async () => {
+        const cur = votes.querySelector('.v[aria-pressed="true"]'); if (!cur || cur.dataset.v === "correct") return;
+        savedMsg.textContent = "saving…";
+        const r = await send({ kind: "review", code: code(), reviewer: me(), item: it.n, clip: it.clip, field: f, verdict: cur.dataset.v, note: note.value });
+        savedMsg.textContent = r === "sent" ? "note saved" : "note kept";
+      };
+      right.append(votes, noteWrap); row.append(right); card.append(row);
+    }
+    box.append(card);
+  }
+  pager($("reviewPager"), state.rpage, list.length, (p) => { state.rpage = p; renderReview(); scrollTo(0, 0); });
+}
+
+function tallyFor(lv, n, f) {
+  const c = { correct: 0, wrong: 0, needs_correction: 0 };
+  lv.filter((r) => r.item === n && r.field === f).forEach((r) => { c[r.verdict] = (c[r.verdict] || 0) + 1; });
+  const parts = []; if (c.correct) parts.push(c.correct + " correct"); if (c.wrong) parts.push(c.wrong + " wrong"); if (c.needs_correction) parts.push(c.needs_correction + " to fix");
+  return parts.length ? "All reviewers: " + parts.join(" · ") : "";
+}
+
+// ---------- 2. Corrections ----------
+function flagged() {
+  const lv = latestVerdicts().filter((r) => r.verdict !== "correct");
+  const keys = new Map();
+  for (const r of lv) { const k = r.item + "|" + r.field; if (!keys.has(k)) keys.set(k, []); keys.get(k).push(r); }
+  return keys;
+}
+function updateFixCount() { const n = flagged().size; const c = $("fixCount"); c.textContent = n; c.classList.toggle("hidden", !n); }
+
+function renderFix() {
+  const box = $("fixList"); box.textContent = "";
+  const keys = flagged();
+  if (!keys.size) { box.append(el("div", "empty", "No lines are marked Wrong or Needs correction yet.")); return; }
+  const byItem = new Map(items.map((it) => [it.n, it]));
+  const sorted = [...keys.keys()].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  for (const k of sorted) {
+    const [n, f] = k.split("|"); const it = byItem.get(n); if (!it) continue;
+    const card = el("article", "item"); card.append(metaLine(it));
+    const row = el("div", "row"); row.append(el("div", "lab", FLABEL[f]));
+    const right = el("div"); right.append(renderMarked(f === "bn" ? it.bn : it.mm, f));
+    if (f === "mm") { const ctx = el("div", "others"); ctx.append(el("span", "", "Bengali: "), renderMarked(it.bn, "bn")); ctx.lastChild.style.fontSize = "15px"; right.append(ctx); }
+    const ul = el("ul", "others");
+    for (const r of keys.get(k)) ul.append(el("li", "", r.reviewer + ": " + VLABEL[r.verdict] + (r.note ? " — " + r.note : "")));
+    const prev = store.corrections.filter((c) => c.item === n && c.field === f);
+    for (const c of prev) ul.append(el("li", "", c.reviewer + " corrected to: " + c.text));
+    right.append(ul);
+    const ta = el("textarea", f); ta.style.fontSize = "18px"; ta.maxLength = 2000;
+    ta.value = (f === "bn" ? it.bn : it.mm).replace(/[⟦⟧*]/g, "");
+    const go = el("button", "btn primary", "Save correction"); const msg = el("span", "saved");
+    go.onclick = async () => {
+      if (!me()) { alertField($("name")); return; }
+      if (!ta.value.trim()) return;
+      msg.textContent = "saving…";
+      const r = await send({ kind: "correction", code: code(), reviewer: me(), item: n, clip: it.clip, field: f, text: ta.value.trim() });
+      msg.textContent = r === "sent" ? "saved" : r === "local" ? "kept on this device" : "will retry";
+      ul.append(el("li", "", me() + " corrected to: " + ta.value.trim()));
+    };
+    const actions = el("div", "votes"); actions.append(go, msg);
+    right.append(ta, actions); row.append(right); card.append(row); box.append(card);
+  }
+}
+
+// ---------- 3. Roman ----------
+function renderRoman() {
+  const box = $("romanList"); box.textContent = "";
+  const lr = latestRoman();
+  let list = items; if ($("onlyNoRoman").checked) list = items.filter((it) => !lr.get(it.n));
+  if (!list.length) { box.append(el("div", "empty", "Every item has Roman text.")); $("romanPager").textContent = ""; return; }
+  state.mpage = Math.min(state.mpage, Math.ceil(list.length / PAGE) - 1);
+  for (const it of list.slice(state.mpage * PAGE, (state.mpage + 1) * PAGE)) {
+    const card = el("article", "item"); card.append(metaLine(it));
+    for (const f of ["bn", "mm"]) { const row = el("div", "row"); row.append(el("div", "lab", FLABEL[f])); const r = el("div"); r.append(renderMarked(f === "bn" ? it.bn : it.mm, f)); row.append(r); card.append(row); }
+    const row = el("div", "row"); row.append(el("div", "lab", "Roman"));
+    const right = el("div"); const ta = el("textarea", "roman"); ta.maxLength = 2000; ta.placeholder = "e.g. Ei phajana leiri.";
+    const prev = lr.get(it.n); ta.value = prev ? prev.roman : "";
+    const go = el("button", "btn primary", "Save"); const msg = el("span", "saved", prev ? "saved before" : "");
+    go.onclick = async () => {
+      const oc = $("ownerCode").value.trim(); if (!oc) { alertField($("ownerCode")); return; }
+      msg.textContent = "saving…";
+      const r = await send({ kind: "roman", code: oc, item: it.n, clip: it.clip, roman: ta.value.trim() });
+      msg.textContent = r === "sent" ? "saved" : r === "local" ? "kept on this device" : "will retry";
+    };
+    const actions = el("div", "votes"); actions.append(go, msg);
+    right.append(ta, actions); row.append(right); card.append(row); box.append(card);
+  }
+  pager($("romanPager"), state.mpage, list.length, (p) => { state.mpage = p; renderRoman(); scrollTo(0, 0); });
+}
+
+function alertField(input) { input.focus(); input.style.borderColor = "var(--bad)"; setTimeout(() => (input.style.borderColor = ""), 1500); }
+
+function render() {
+  updateFixCount();
+  if (state.tab === "review") renderReview();
+  if (state.tab === "fix") renderFix();
+  if (state.tab === "roman") renderRoman();
+}
+
+// ---------- download ----------
+function download() {
+  const data = { exported: new Date().toISOString(), by: me(), pending, reviews: store.reviews, corrections: store.corrections, roman: store.roman };
+  data.reviews = data.reviews.map((r) => { const c = Object.assign({}, r); delete c.code; return c; });
+  data.corrections = data.corrections.map((r) => { const c = Object.assign({}, r); delete c.code; return c; });
+  data.roman = data.roman.map((r) => { const c = Object.assign({}, r); delete c.code; return c; });
+  data.pending = data.pending.map((r) => { const c = Object.assign({}, r); delete c.code; return c; });
+  const blob = new Blob([JSON.stringify(data, null, 1)], { type: "application/json" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+  a.download = "manipuri-review-" + (me() || "results").replace(/[^\w-]+/g, "_") + ".json"; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+// ---------- wiring ----------
+document.querySelectorAll("nav button").forEach((b) => b.onclick = () => {
+  state.tab = b.dataset.tab;
+  document.querySelectorAll("nav button").forEach((x) => x.setAttribute("aria-selected", x === b ? "true" : "false"));
+  for (const t of ["review", "fix", "roman"]) $("tab-" + t).classList.toggle("hidden", t !== state.tab);
+  render();
+});
+$("onlyOpen").onchange = () => { state.rpage = 0; renderReview(); };
+$("onlyNoRoman").onchange = () => { state.mpage = 0; renderRoman(); };
+$("saveWho").onclick = () => { LS("mrw.name", me()); LS("mrw.code", code()); load(); };
+$("ownerCode").onchange = () => { LS("mrw.owner", $("ownerCode").value.trim()); load(); };
+$("download").onclick = download;
+
+$("name").value = LS("mrw.name") || "";
+$("code").value = codeFromUrl() || LS("mrw.code") || "";
+$("ownerCode").value = LS("mrw.owner") || "";
+if (codeFromUrl()) LS("mrw.code", codeFromUrl());
+load();
+</script>
+</body>
+</html>
